@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: stockmaster-shared
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /var/data/stockmaster
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_MANAGER_USERNAME
+        value: gerente
+      - key: SEED_MANAGER_PASSWORD
+        sync: false
+      - key: SEED_MANAGER_NAME
+        value: Gerente General
+      - key: SEED_OPERATOR_USERNAME
+        value: local2
+      - key: SEED_OPERATOR_PASSWORD
+        sync: false
+      - key: SEED_OPERATOR_NAME
+        value: Local 2
+    disk:
+      name: stockmaster-data
+      mountPath: /var/data/stockmaster
+      sizeGB: 1

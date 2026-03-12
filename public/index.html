@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockMaster Shared</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="auth-shell" id="login-screen">
+    <div class="auth-card">
+      <div class="auth-grid">
+        <section class="auth-info">
+          <div class="sb-eyebrow">Sistema compartido</div>
+          <h1>StockMaster <em>Shared</em></h1>
+          <p>Un solo stock, una sola URL y trazabilidad completa de cada movimiento entre locales.</p>
+          <div class="auth-list">
+            <div class="auth-list-item">
+              <strong>Sincronizacion en vivo</strong>
+              <span>Cuando una computadora cambia el stock, la otra se actualiza sola.</span>
+            </div>
+            <div class="auth-list-item">
+              <strong>Sesion unica por login</strong>
+              <span>Cada acceso guarda usuario, equipo, IP, fecha y acciones realizadas.</span>
+            </div>
+            <div class="auth-list-item">
+              <strong>Control para gerente</strong>
+              <span>El gerente puede revisar actividad, sesiones y usuarios desde cualquier dispositivo.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="auth-form-wrap">
+          <div class="auth-form-card">
+            <div class="tb-ey">Ingreso seguro</div>
+            <div class="tb-title" style="margin-bottom:10px">Iniciar sesion</div>
+            <p class="helper-note">Usa las credenciales del negocio. Si es la primera vez, revisa README.md para las claves iniciales.</p>
+            <form id="login-form">
+              <div class="f-grp">
+                <label class="f-lbl" for="login-username">Usuario</label>
+                <input class="f-in" id="login-username" name="username" autocomplete="username" required>
+              </div>
+              <div class="f-grp">
+                <label class="f-lbl" for="login-password">Contrasena</label>
+                <input class="f-in" id="login-password" name="password" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="f-grp">
+                <label class="f-lbl" for="login-device">Nombre del equipo</label>
+                <input class="f-in" id="login-device" name="deviceName" required>
+                <div class="f-hint">Ejemplo: Local 1 Caja o Local 2 Deposito.</div>
+              </div>
+              <button class="btn btn-primary auth-submit" type="submit">Entrar al sistema</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell hidden" id="app-shell">
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sb-logo">
+          <div class="sb-eyebrow">Sistema compartido</div>
+          <div class="sb-name">Stock<em>Master</em></div>
+          <div class="sb-tagline">Inventario, auditoria y control por sesion</div>
+        </div>
+
+        <nav class="nav-sec">
+          <div class="nav-lbl">Principal</div>
+          <button class="nav-item active" data-page="dashboard">
+            <div class="nav-ic">01</div>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-page="productos">
+            <div class="nav-ic">02</div>
+            <span>Productos</span>
+          </button>
+          <button class="nav-item" data-page="movimientos">
+            <div class="nav-ic">03</div>
+            <span>Movimientos</span>
+          </button>
+          <button class="nav-item" data-page="categorias">
+            <div class="nav-ic">04</div>
+            <span>Categorias</span>
+          </button>
+          <button class="nav-item" data-page="alertas">
+            <div class="nav-ic">05</div>
+            <span>Alertas</span>
+            <span class="nav-badge" id="nav-attention" style="display:none">0</span>
+          </button>
+
+          <div class="nav-lbl manager-only" id="manager-label">Gerencia</div>
+          <button class="nav-item manager-only" data-page="actividad">
+            <div class="nav-ic">06</div>
+            <span>Actividad</span>
+          </button>
+          <button class="nav-item manager-only" data-page="sesiones">
+            <div class="nav-ic">07</div>
+            <span>Sesiones</span>
+          </button>
+          <button class="nav-item manager-only" data-page="usuarios">
+            <div class="nav-ic">08</div>
+            <span>Usuarios</span>
+          </button>
+        </nav>
+
+        <div class="sb-foot">
+          <div class="alert-card" id="sidebar-alert-card">
+            <div class="ac-head">Atencion requerida</div>
+            <div class="ac-sub" id="sidebar-alert-text">Verificando stock...</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-start">
+            <button class="btn btn-secondary btn-sm mobile-toggle" id="mobile-toggle">Menu</button>
+            <div class="tb-left">
+              <div class="tb-ey" id="tb-ey">Resumen general</div>
+              <div class="tb-title" id="tb-title">Dashboard</div>
+            </div>
+          </div>
+
+          <div class="tb-actions-wrap">
+            <div class="sync-pill" id="sync-pill">Sincronizando...</div>
+            <div class="user-pill">
+              <div>
+                <strong id="current-user-name">Usuario</strong>
+                <span id="current-device-name">Equipo</span>
+              </div>
+            </div>
+            <div class="tb-actions" id="tb-actions"></div>
+            <button class="btn btn-ghost btn-sm" id="logout-btn">Salir</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="page active" id="page-dashboard">
+            <div class="kpi-grid">
+              <div class="kpi-card k-em"><div class="kpi-acc"></div>
+                <div class="kpi-hd"><div class="kpi-lbl">Total productos</div><div class="kpi-ic">P</div></div>
+                <div class="kpi-val" id="kpi-total-products">0</div>
+                <div class="kpi-sub">articulos registrados</div>
+              </div>
+              <div class="kpi-card k-sa"><div class="kpi-acc"></div>
+                <div class="kpi-hd"><div class="kpi-lbl">Valor en stock</div><div class="kpi-ic">$</div></div>
+                <div class="kpi-val" id="kpi-stock-value">$0</div>
+                <div class="kpi-sub">costo estimado total</div>
+              </div>
+              <div class="kpi-card k-am"><div class="kpi-acc"></div>
+                <div class="kpi-hd"><div class="kpi-lbl">Stock bajo</div><div class="kpi-ic">!</div></div>
+                <div class="kpi-val" id="kpi-low-stock">0</div>
+                <div class="kpi-sub">requieren reposicion</div>
+              </div>
+              <div class="kpi-card k-ro"><div class="kpi-acc"></div>
+                <div class="kpi-hd"><div class="kpi-lbl">Sin stock</div><div class="kpi-ic">X</div></div>
+                <div class="kpi-val" id="kpi-out-stock">0</div>
+                <div class="kpi-sub">productos agotados</div>
+              </div>
+            </div>
+
+            <div class="dashboard-grid">
+              <div>
+                <div class="sec-hd">
+                  <div class="sec-title"><div class="sec-ic">A</div>Alertas de stock</div>
+                </div>
+                <div id="dashboard-alerts"></div>
+              </div>
+
+              <div>
+                <div class="sec-hd">
+                  <div class="sec-title"><div class="sec-ic">M</div>Ultimos movimientos</div>
+                  <button class="btn btn-ghost btn-sm" onclick="window.showPage('movimientos')">Ver todos</button>
+                </div>
+                <div id="dashboard-movements"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="page-productos">
+            <div class="toolbar">
+              <div class="sw"><span class="sw-ic">?</span><input type="text" id="filter-products-search" placeholder="Buscar por nombre o SKU"></div>
+              <select class="tsel" id="filter-products-category"></select>
+              <select class="tsel" id="filter-products-status">
+                <option value="">Todo el stock</option>
+                <option value="ok">En stock</option>
+                <option value="low">Stock bajo</option>
+                <option value="out">Sin stock</option>
+              </select>
+            </div>
+
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoria</th>
+                    <th>Stock</th>
+                    <th>Minimo</th>
+                    <th>Precio</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="page" id="page-movimientos">
+            <div class="toolbar">
+              <div class="sw"><span class="sw-ic">?</span><input type="text" id="filter-movements-search" placeholder="Buscar producto o nota"></div>
+              <select class="tsel" id="filter-movements-type">
+                <option value="">Todos los tipos</option>
+                <option value="entry">Entradas</option>
+                <option value="exit">Salidas</option>
+                <option value="adjustment">Ajustes</option>
+              </select>
+            </div>
+            <div id="movements-list"></div>
+          </section>
+
+          <section class="page" id="page-categorias">
+            <div class="toolbar">
+              <div class="sw"><span class="sw-ic">?</span><input type="text" id="filter-categories-search" placeholder="Buscar categoria"></div>
+            </div>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th>Productos</th>
+                    <th>Valor en stock</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="categories-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="page" id="page-alertas">
+            <div id="alerts-container"></div>
+          </section>
+
+          <section class="page" id="page-actividad">
+            <div class="sec-hd">
+              <div class="sec-title"><div class="sec-ic">H</div>Historial de actividad</div>
+            </div>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Usuario</th>
+                    <th>Sesion</th>
+                    <th>Accion</th>
+                    <th>Detalle</th>
+                  </tr>
+                </thead>
+                <tbody id="audits-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="page" id="page-sesiones">
+            <div class="sec-hd">
+              <div class="sec-title"><div class="sec-ic">S</div>Sesiones registradas</div>
+            </div>
+            <div id="sessions-list" class="session-grid"></div>
+          </section>
+
+          <section class="page" id="page-usuarios">
+            <div class="sec-hd">
+              <div class="sec-title"><div class="sec-ic">U</div>Usuarios habilitados</div>
+            </div>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Actualizado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div class="toast-wrap" id="toasts"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
